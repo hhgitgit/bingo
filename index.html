@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빙고(복습)</title>
+    <style>
+        h2{text-align: center;}
+
+        .bingo-board{
+            display: grid;
+            grid-template-columns: repeat(5, 70px);
+            gap: 5px;
+            width: max-content;
+            margin: 20px auto;
+        }
+
+        .bingo-board button{
+            width: 70px;
+            height: 70px;
+            cursor: pointer;
+        }
+
+        .bingo-board button.checked{background-color: greenyellow;}
+        .bingo-board button.bingo-line{background-color: gold !important;}
+
+        .bingo-result{text-align: center;}
+    </style>
+</head>
+<body>
+    <h2>빙고게임</h2>
+    <div class="bingo-board"></div>
+    <div class="bingo-result">현재 빙고:</div>
+
+    <script>
+        const board = document.querySelector('.bingo-board');
+        const result = document.querySelector('.bingo-result');
+
+        let buttons = [];
+
+        initGame();
+
+        function initGame() {
+            // 1~25의 순서 랜덤인 무작위 배열을 만든다.
+            let bingoNums = Array.from({length: 25}, (_, i) => i + 1);
+            // [1, 2, 3, ... 25] 배열 생성
+            shuffle(bingoNums);
+            // 랜덤으로 섞기 (함수는 뒤에 정의)
+
+            // for문 활용하여 버튼 25개 반복 실행
+            for (let i = 0; i < bingoNums.length; i++) {
+                const btn = document.createElement('button');
+                // createElement로 버튼을 만들어서 
+                board.appendChild(btn);
+                // div.bingoBoard안에 appendchild로 추가한다.
+                btn.textContent = bingoNums[i];
+                // 위에서 만든 랜덤 배열을 각 버튼의 텍스트로 집어넣는다. 
+
+                // 2차원 배열 만들기
+                let row = Math.floor(i/5);
+                // 0~4일 때 row == 0, 5~9일 때 row == 1...
+                if (!buttons[row]) buttons[row] = [];
+                // i가 0, 5, 10... 일 때 (행의 첫 열일 때) 행 생성
+                buttons[row].push(btn);
+                // 2차원 배열에 i번째 버튼 추가
+
+                btn.addEventListener('click', () => {
+                    btn.classList.toggle('checked');
+                    checkBingo();
+                })
+            }            
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function checkBingo() {
+            let bingoCount = 0;
+            buttons.flat().forEach(b => b.classList.remove('bingo-line'));
+
+            // 가로 검사
+            for (let r = 0; r < 5; r++) {
+                if(buttons[r].every(b => b.classList.contains('checked'))) {
+                    bingoCount++;
+                    buttons[r].forEach(b => b.classList.add('bingo-line'));
+                }
+            }
+
+            // 세로 검사
+            for (let c = 0; c < 5; c++) {
+                let col= [];
+                for (let r = 0; r < 5; r++) {
+                    col.push(buttons[r][c])
+                    // [ [0][0], [1][0], [2][0], [3][0], [4][0] ] ... 각 버튼의 세로가 이어진 배열 생성
+                }
+                if (col.every(b => b.classList.contains('checked'))) {
+                    bingoCount++;
+                    col.forEach(b => b.classList.add('bingo-line'));
+                }
+            }
+
+            // 대각선 검사
+            let d1 = [], d2 = [];
+            for (let i = 0; i < 5; i++) {
+                d1.push(buttons[i][i]);
+                d2.push(buttons[i][4-i]);
+            }
+            if (d1.every(b => b.classList.contains('checked'))) {
+                bingoCount++;
+                d1.forEach(b => b.classList.add('bingo-line'));
+            }
+            if (d2.every(b => b.classList.contains('checked'))) {
+                bingoCount++;
+                d2.forEach(b => b.classList.add('bingo-line'));
+            }
+
+            // 결과 표시
+            result.textContent = `현재 빙고: ${bingoCount}`;
+            if (bingoCount >= 5) {
+                result.textContent = '빙고 완성!'
+            }
+        }
+    </script>
+</body>
+</html>
